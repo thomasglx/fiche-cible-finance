@@ -494,9 +494,9 @@ ${ai?"":`<div class="mt" id="aibox"><b>Aller plus loin avec Claude</b><p class="
 <p class="small">Pour chaque ${famLvl?"famille":"métier"} : où postuler, et un lien qui ouvre directement la recherche de stages sur LinkedIn${loc?" à "+esc(loc):""}.</p>
 ${top.map((t,i)=>`<div class="mt"><span class="k">${i+1} · ${esc(t.famille||"")}</span><b>${esc(t.metier)}</b><p class="small">${esc(t.pourquoi)}</p>
 <p class="small" style="margin:10px 0 4px;font-weight:600;color:var(--ink)">Où postuler</p><div class="kw">${whereFor(t).map(c=>`<code>${esc(c)}</code>`).join("")}</div>
-<p class="small" style="margin:10px 0 4px;font-weight:600;color:var(--ink)">Chercher sur LinkedIn</p><div class="kw">${kwFor(t).map(q=>`<a class="lk" href="${li(q)}" target="_blank" rel="noopener">${esc(q)} ↗</a>`).join("")}</div></div>`).join("")}
+<p class="small" style="margin:10px 0 4px;font-weight:600;color:var(--ink)">Chercher sur LinkedIn</p><div class="kw">${kwFor(t).map(q=>`<a class="lk" href="${li(q)}" ${TG}>${esc(q)} ↗</a>`).join("")}</div></div>`).join("")}
 ${famLvl?FS.map(F=>`<details><summary><span>Métiers à explorer : ${esc(F.n)}</span><b>Voir</b></summary><div class="opts"><ul>${F.m.map(m=>`<li>${esc(m[0])} <span class="small">· ${esc(m[1])}</span></li>`).join("")}</ul></div></details>`).join(""):""}
-${rest.length?`<details><summary><span>Tes ${rest.length} autres métiers retenus</span><b>Voir</b></summary><div class="opts"><ul>${rest.map(m=>`<li><a class="lk2" href="${li(m.n.split(" (")[0].split(" / ")[0])}" target="_blank" rel="noopener">${esc(m.n)} ↗</a> <span class="small">· ${esc(m.fam)}</span></li>`).join("")}</ul></div></details>`:""}
+${rest.length?`<details><summary><span>Tes ${rest.length} autres métiers retenus</span><b>Voir</b></summary><div class="opts"><ul>${rest.map(m=>`<li><a class="lk2" href="${li(m.n.split(" (")[0].split(" / ")[0])}" ${TG}>${esc(m.n)} ↗</a> <span class="small">· ${esc(m.fam)}</span></li>`).join("")}</ul></div></details>`:""}
 ${ai&&r?.ou?.length&&r.ou.some(o=>o.exemples?.length)?`<h3>Exemples d’institutions</h3><p class="small">Donnés par Claude : vérifie qu’elles recrutent avant de postuler.</p>${r.ou.filter(o=>o.exemples?.length).map(o=>`<div class="mt"><b>${esc(o.categorie)}</b><p class="cat">${esc(o.exemples.join(", "))}</p></div>`).join("")}`:""}
 ${r?.conseils?.length?`<h3>3 conseils pour toi</h3><ul>${r.conseils.map(c=>`<li>${esc(c)}</li>`).join("")}</ul>`:""}
 <div class="row" style="margin-top:28px"><button class="sec" id="cp">Copier ma fiche en texte</button><button class="sec" id="rs">Recommencer</button></div>
@@ -539,6 +539,7 @@ const fn="Ma_fiche_cible_stage_finance.pdf";
 if(d){await d.save({filename:fn,data:doc.output("blob")})}else doc.save(fn);
 m.textContent="PDF téléchargé. Les liens LinkedIn sont cliquables.";
 }catch(e){m.textContent=e?.message==="load"?"Connexion nécessaire pour créer le PDF. Réessaie.":"Le PDF n’a pas pu être créé. Essaie le bouton Word."}}
+const TG=window.claude?'rel="noopener"':'target="_blank" rel="noopener"';
 function buildPrompt(){
 const all=ordered(),k=S.k;
 const bof=Object.keys(S.votes).filter(x=>S.votes[x]==="bof"&&!S.picked.includes(x)).map(x=>met(x).n);
