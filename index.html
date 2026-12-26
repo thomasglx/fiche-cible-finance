@@ -530,7 +530,8 @@ doc.setFillColor(...NAVY);doc.rect(0,0,W,96,"F");doc.setTextColor(255,255,255);d
 if(r?.profil){text(r.profil.titre,{size:15,bold:true,color:ACC,gap:2});text(r.profil.phrase,{gap:12})}
 text(famLvl?"Mes familles":"Mon top "+top.length,{size:16,bold:true,gap:8});
 top.forEach((t,i)=>{need(90);text((i+1)+". "+t.metier,{size:13,bold:true,gap:1});if(t.famille)text(t.famille,{size:9,color:GREY,gap:3});text(t.pourquoi,{size:10.5,gap:4});text("Où postuler : "+whereFor(t).join(", "),{size:10.5,color:GREY,gap:4});text("Rechercher les stages sur LinkedIn :",{size:10,bold:true,gap:2});kwFor(t).forEach(q=>link(q,li(q),10));y+=10});
-if(rest.length){text("Autres métiers retenus",{size:14,bold:true,gap:6});rest.forEach(x=>{const q=x.n.split(" (")[0].split(" / ")[0];link(x.n,li(q))});y+=8}
+const card=(t,lab)=>{need(90);text(lab+t.metier,{size:13,bold:true,gap:1});if(t.famille)text(t.famille,{size:9,color:GREY,gap:3});if(t.pourquoi)text(t.pourquoi,{size:10.5,gap:4});text("Où postuler : "+whereFor(t).join(", "),{size:10.5,color:GREY,gap:4});text("Rechercher les stages sur LinkedIn :",{size:10,bold:true,gap:2});kwFor(t).forEach(q=>link(q,li(q),10));y+=10};
+if(rest.length){need(40);y+=6;text("Autres métiers retenus",{size:16,bold:true,gap:8});rest.forEach(x=>card({metier:x.n,famille:x.fam,pourquoi:x.d},"- "))}
 if(r?.conseils?.length){text("Conseils",{size:14,bold:true,gap:6});r.conseils.forEach(c=>text("- "+c,{size:10.5,gap:3}));y+=8}
 const k=S.k,cons=[k.end&&"Dates : "+k.end,k.dur.length&&"Durée : "+k.dur.join(", "),k.fmt.length&&"Formats : "+k.fmt.join(", "),k.cities&&"Lieux : "+k.cities,k.lang&&"Langues : "+k.lang].filter(Boolean);
 if(cons.length){text("Mes contraintes",{size:14,bold:true,gap:6});cons.forEach(c=>text(c,{size:10.5,gap:2}));y+=8}
