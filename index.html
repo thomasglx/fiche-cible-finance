@@ -461,7 +461,7 @@ let sampleP=null,dlP=null;
 function report(){
 const p=picks();
 app.innerHTML=`<button class="back" id="bk">← Modifier mes contraintes</button>
-<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2>Ton rapport</h2><div class="chips" style="margin:0"><button class="pri" id="pdf" hidden>⬇ Télécharger en PDF</button><button class="sec" id="dl" hidden>Word</button></div></div>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2>Ton rapport</h2><div class="chips" style="margin:0"><button class="pri" id="pdf" hidden>⬇ Télécharger en PDF</button><span id="dl" hidden></span></div></div>
 <p class="note" id="dlm"></p>
 <div id="rp" class="rep"></div>`;
 $("bk").onclick=()=>go("cons");
