@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ta fiche cible stage finance</title>
+<meta name="claude:search" content="Outil interactif pour étudiants en finance qui construit leur fiche cible de stage. On répond à des questions « tu préfères », on swipe des métiers (oui, bof, non) ou on coche directement ceux qu’on vise, puis on donne ses contraintes. À la fin, un rapport : métiers prioritaires, types d’institutions où postuler, mots-clés d’alertes LinkedIn et fiche cible à copier. Quiz d’orientation, tier list de métiers.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;800&family=Red+Hat+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f6fb,#070f26);--panel:light-dark(#ffffff,#0f1c3f);--ink:light-dark(#0b1f4b,#eef2ff);--soft:light-dark(#4a5a80,#a9b6d8);--line:light-dark(#d9dfee,#24345e);--band:#0b1f4b;--acc:#e0115f;--yes:light-dark(#0f7b4f,#3ddc97);--bof:light-dark(#9a6a00,#f3c14b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.08;margin:0}
+button{font:600 16px/1.2 "Red Hat Text",system-ui,sans-serif;cursor:pointer;border-radius:14px;min-height:48px;padding:12px 18px;border:2px solid transparent}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.pri{background:var(--acc);color:#fff}.sec{background:transparent;color:var(--ink);border-color:var(--line)}
+input,textarea,select{font:16px "Red Hat Text",system-ui,sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:12px;width:100%}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--band);color:#fff;padding:22px 16px 26px}
+header .in{max-width:760px;margin:0 auto}
+header h1{font-size:clamp(28px,6vw,44px);font-weight:800}
+header p{margin:8px 0 0;color:#c9d3f2;max-width:60ch}
+.steps{display:flex;gap:6px;margin-top:18px}
+.steps span{flex:1;height:6px;border-radius:3px;background:#2a3e74}
+.steps span.on{background:var(--acc)}
+main{max-width:760px;margin:-14px auto 40px;padding:0 16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:22px 18px;box-shadow:0 10px 30px rgba(11,31,75,.08)}
+.card h2{font-size:clamp(24px,5vw,32px)}
+.lead{color:var(--soft);margin:8px 0 18px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.row button{flex:1 1 200px}
+.back{background:none;border:none;color:var(--soft);padding:8px 0;min-height:44px;font-weight:500}
+.small{font-size:14px;color:var(--soft)}
+</style>
+<header><div class="in">
+<h1>Ta fiche cible de stage en finance</h1>
+<p id="sub">Trouve les métiers qui te correspondent, où postuler, et repars avec une fiche prête à l’emploi.</p>
+<div class="steps" id="steps"><span></span><span></span><span></span><span></span></div>
+</div></header>
+<main><div class="card" id="app" aria-live="polite"><p class="small">Chargement…</p></div></main>
+
+<style>
+.pair{display:grid;gap:10px;margin-top:16px}
+.pair button{text-align:left;background:var(--bg);color:var(--ink);border-color:var(--line);font-weight:500;padding:16px}
+@media(hover:hover){.pair button:hover{border-color:var(--acc)}}
+.prog{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:6px 0 16px}
+.prog i{display:block;height:100%;background:var(--acc);transition:width .25s}
+.swipe{border:2px solid var(--line);border-radius:18px;padding:22px 18px;background:var(--bg);margin-top:8px;transition:transform .18s,opacity .18s}
+.swipe.out-l{transform:translateX(-40px) rotate(-4deg);opacity:0}.swipe.out-r{transform:translateX(40px) rotate(4deg);opacity:0}.swipe.out-u{transform:translateY(-30px);opacity:0}
+.fam{display:inline-block;font-size:13px;font-weight:600;color:var(--acc);margin-bottom:8px}
+.swipe h3{font-size:24px;margin-bottom:10px}
+@media(hover:hover){.tch{display:none}}@media(hover:none){.kb{display:none}}
+.swipe{touch-action:pan-y}
+.where{margin-top:12px;font-size:14px;color:var(--soft)}
+.vote{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.vote button{padding:12px 6px}
+.no{background:var(--panel);color:var(--ink);border-color:var(--line)}
+.bof{background:var(--panel);color:var(--bof);border-color:var(--bof)}
+.yes{background:var(--yes);color:#fff}
+:root:not([data-theme=light]) .yes{color:light-dark(#fff,#062b1a)}
+details{border:1px solid var(--line);border-radius:14px;margin-top:10px;background:var(--bg)}
+summary{padding:14px 16px;font-weight:600;cursor:pointer;min-height:48px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+summary b{font-weight:600;color:var(--acc);font-size:14px;white-space:nowrap}
+.opts{padding:0 12px 12px}
+label.m{display:flex;gap:12px;align-items:flex-start;padding:10px 6px;border-top:1px solid var(--line);cursor:pointer}
+label.m input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--acc)}
+label.m span{display:block}
+label.m small{display:block;color:var(--soft);font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chips button{min-height:44px;padding:10px 14px;border-color:var(--line);background:var(--bg);color:var(--ink);font-weight:500}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.f{margin-top:20px}.f>label,.f>p{display:block;font-weight:600;margin:0 0 6px}
+.f .small{font-weight:400}
+.tier{margin-top:14px}
+.tier h3{font-size:18px;margin:14px 0 6px}
+.tier li{margin:4px 0}
+ul{padding-left:20px}
+</style>
+<style>
+.rep h3{font-size:20px;margin:26px 0 8px;padding-top:16px;border-top:1px solid var(--line)}
+.prof{background:var(--band);color:#fff;border-radius:16px;padding:18px;margin:12px 0}
+.prof strong{font-family:"Red Hat Display",sans-serif;font-size:26px;display:block;line-height:1.1}
+.prof p{margin:8px 0 0;color:#c9d3f2}
+.mt{border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0;background:var(--bg)}
+.mt b{display:block;font-size:17px}
+.mt .k{color:var(--acc);font-weight:600;font-size:13px}
+.cat{margin:8px 0 0}.cat em{font-style:normal;font-weight:600}
+.kw{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.lk,.lk2{color:var(--acc);font-weight:600;text-decoration:none}.lk{display:inline-flex;align-items:center;min-height:40px;padding:6px 12px;border:1.5px solid var(--acc);border-radius:10px;font-size:14px}
+.kw code{font-family:inherit;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:4px 8px;font-size:14px}
+pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px;font:14px/1.5 ui-monospace,Menlo,monospace}
+.note{font-size:14px;color:var(--soft);margin-top:6px}
+.spin{display:inline-block;width:18px;height:18px;border:3px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:s 1s linear infinite;vertical-align:-3px;margin-right:8px}
+@keyframes s{to{transform:rotate(360deg)}}
+@media print{header,.back,#dl,#pdf,#aibox,.row,.note{display:none!important}body{background:#fff;color:#000}.card{box-shadow:none;border:0}details{border:0}details>*{display:block}main{margin:0}}
+</style>
+
+<script>
+{
+const FAM=[
+{id:1,n:"Banque d’investissement",d:"Conseiller des entreprises sur des opérations : rachats, levées d’actions ou de dette.",m:[
+["M&A (fusions-acquisitions)","Tu modélises une cible, tu valorises et tu prépares les présentations d’un rachat ou d’une cession.","Banques d’affaires, banques universelles (CIB), boutiques M&A, Big Four"],
+["Coverage sectoriel","Tu suis un secteur (santé, tech, énergie…) et tu proposes des idées d’opérations aux clients.","Banques d’investissement, banques universelles (CIB)"],
+["ECM (marchés actions primaires)","Tu prépares les introductions en bourse et les augmentations de capital.","Banques d’investissement, brokers small & mid caps, banques universelles"],
+["DCM (marchés obligataires primaires)","Tu aides entreprises et États à émettre des obligations et tu fixes le prix avec les investisseurs.","Banques universelles (CIB), banques d’investissement, agences de dette publique"],
+["Leveraged finance / acquisition finance","Tu structures la dette qui finance les rachats par des fonds de private equity.","Banques universelles (CIB), banques d’investissement, fonds de dette privée"],
+["Restructuring","Tu conseilles des entreprises en difficulté pour renégocier leur dette.","Banques d’affaires, boutiques restructuring, Big Four, cabinets de conseil"],
+["Financement de projets / infrastructure","Tu montes le financement d’autoroutes, de parcs éoliens ou d’hôpitaux.","Banques universelles, banques publiques et de développement, fonds infrastructure"],
+["Financements structurés / titrisation","Tu regroupes des créances (prêts auto, immobilier) en titres vendus aux investisseurs.","Banques universelles (CIB), assureurs, sociétés de gestion crédit"],
+["Equity derivatives corporate","Tu proposes aux entreprises des solutions sur leurs propres actions (rachats, couverture).","Banques universelles (CIB), banques d’investissement"],
+["Boutique M&A small/mid caps","Le M&A sur des PME, avec plus de responsabilités plus tôt.","Boutiques M&A, banques régionales, cabinets de conseil en cession"]]},
+{id:2,n:"Marchés (sell-side)",d:"Travailler en banque ou chez un broker, au contact des marchés en continu.",m:[
+["Equity research (sell-side)","Tu couvres 10 à 20 sociétés, tu publies des notes et des recommandations d’achat ou de vente.","Brokers, banques universelles, maisons de recherche indépendantes"],
+["Credit research (sell-side)","Tu analyses la capacité d’une entreprise à rembourser ses obligations.","Banques universelles (CIB), brokers obligataires, maisons de recherche crédit"],
+["Stratégie / économie de marché","Tu écris des vues macro et d’allocation (taux, devises, secteurs) pour les clients.","Banques, brokers, sociétés de gestion, assureurs, banques centrales"],
+["Sales actions / obligations","Tu présentes les idées de la banque aux gérants et tu passes leurs ordres.","Banques universelles, brokers, banques d’investissement"],
+["Sales research / corporate access","Tu organises les rencontres entre investisseurs et dirigeants, et tu vends la recherche.","Brokers, maisons de recherche indépendantes, banques"],
+["Trading (actions, taux, change, matières premières)","Tu achètes et vends pour les clients ou pour la banque, et tu gères le risque de tes positions.","Banques, maisons de négoce, énergéticiens, hedge funds, sociétés de trading"],
+["Market making / flow trading","Tu donnes en continu des prix d’achat et de vente sur des produits liquides.","Banques, market makers, sociétés de trading électronique"],
+["Structuration de produits dérivés","Tu conçois des produits sur mesure (produits structurés, couvertures) pour les clients.","Banques universelles (CIB), émetteurs de produits structurés, banques privées"],
+["Trading quantitatif / strats","Tu codes des modèles de prix et des stratégies automatiques.","Banques, hedge funds quantitatifs, sociétés de trading électronique"],
+["Repo / financement de titres / prime brokerage","Tu prêtes des titres ou du cash aux fonds et tu gères leurs garanties.","Banques universelles, banques d’investissement, dépositaires"],
+["Execution / electronic trading","Tu optimises l’exécution des gros ordres avec des algorithmes.","Banques, brokers, tables de négociation des sociétés de gestion, bourses"]]},
+{id:3,n:"Gestion d’actifs et buy-side",d:"Investir l’argent de clients et être jugé sur la performance à long terme.",m:[
+["Analyste buy-side actions","Tu étudies des sociétés et tu proposes au gérant celles à acheter ou à vendre.","Sociétés de gestion, hedge funds, assureurs, caisses de pension, family offices"],
+["Analyste buy-side crédit","Tu analyses les obligations d’entreprises pour le gérant.","Sociétés de gestion, assureurs, fonds de dette, caisses de pension"],
+["Assistant gérant / gérant actions","Tu construis et ajustes un portefeuille d’actions et tu suis les positions chaque jour.","Sociétés de gestion, banques privées, assureurs"],
+["Gérant taux / obligataire","Tu gères un portefeuille d’obligations selon les taux et le risque de crédit.","Sociétés de gestion, assureurs, trésorerie des banques, banques centrales"],
+["Gérant multi-asset / allocation d’actifs","Tu répartis l’argent entre actions, obligations et autres classes d’actifs.","Sociétés de gestion, banques privées, caisses de pension, family offices"],
+["Sélection de fonds / multigestion","Tu choisis les meilleurs fonds externes et tu rencontres leurs gérants.","Banques privées, assureurs, plateformes de distribution, family offices"],
+["Gestion quantitative / smart beta","Tu construis des portefeuilles avec des modèles statistiques et des facteurs.","Sociétés de gestion, hedge funds quantitatifs, fournisseurs d’indices"],
+["Hedge fund (long/short, macro, event-driven)","Tu cherches à gagner dans toutes les conditions de marché, à l’achat comme à la vente.","Hedge funds, plateformes multi-gérants"],
+["Family office / multi-family office","Tu gères le patrimoine de grandes familles sur toutes les classes d’actifs.","Single family offices, multi-family offices, banques privées"],
+["Caisse de pension / fonds souverain / assureur","Tu investis des montants énormes sur des décennies, en direct ou via des gérants.","Caisses de retraite, fonds souverains, assureurs, mutuelles, Caisse des Dépôts"],
+["Construction de portefeuille / performance","Tu mesures d’où vient la performance et tu aides à optimiser le portefeuille.","Sociétés de gestion, assureurs, caisses de pension, dépositaires"],
+["Investment specialist / product specialist","Tu expliques la stratégie d’un fonds aux clients, entre le gérant et les commerciaux.","Sociétés de gestion, hedge funds"],
+["ETF / gestion indicielle","Tu répliques des indices au plus juste, à moindre coût.","Émetteurs d’ETF, sociétés de gestion, banques"],
+["Analyste ESG / investissement responsable","Tu notes les entreprises sur l’environnement, le social et la gouvernance.","Sociétés de gestion, agences de notation extra-financière, banques, assureurs"]]},
+{id:4,n:"Investissement non coté (private markets)",d:"Investir pour plusieurs années dans des entreprises ou des actifs qui ne sont pas en bourse.",m:[
+["Private equity LBO","Tu analyses des PME et ETI à racheter, tu modélises le rachat avec de la dette, puis tu suis les participations.","Fonds de LBO, filiales PE de banques et d’assureurs, banques publiques d’investissement"],
+["Growth / capital développement","Tu investis en minoritaire dans des entreprises rentables qui grandissent vite.","Fonds growth, banques publiques d’investissement, fonds régionaux, corporate venture"],
+["Venture capital","Tu rencontres des startups, tu juges l’équipe et le marché, et tu investis tôt.","Fonds VC, banques publiques d’investissement, corporate venture, incubateurs"],
+["Dette privée (direct lending, unitranche, mezzanine)","Tu prêtes directement aux entreprises et tu analyses leur capacité à rembourser.","Fonds de dette privée, sociétés de gestion, assureurs, banques publiques"],
+["Infrastructure","Tu investis dans des actifs de long terme : énergie, télécoms, transports.","Fonds infrastructure, assureurs, caisses de pension, énergéticiens"],
+["Fonds de fonds / secondaire","Tu investis dans d’autres fonds ou tu rachètes des parts de fonds existants.","Fonds de fonds, fonds secondaires, assureurs, caisses de pension, family offices"],
+["Distressed / special situations","Tu investis dans des entreprises en difficulté pour les redresser.","Fonds de retournement, hedge funds, fonds special situations"],
+["Holding d’investissement / participations","Tu suis les participations d’une holding et tu étudies de nouveaux investissements.","Holdings cotées, holdings familiales, family offices"],
+["Finance à impact / blended finance","Tu investis dans des projets à impact social ou environnemental, parfois avec de l’argent public.","Fonds à impact, banques de développement, fondations, institutions internationales"],
+["Operating partner / value creation","Tu aides les entreprises du portefeuille à s’améliorer (prix, achats, digital).","Fonds de PE, cabinets de conseil opérationnel PE"],
+["Investor relations / fundraising","Tu lèves l’argent des investisseurs pour les fonds et tu leur rends des comptes.","Fonds de PE, VC, dette privée et infrastructure, sociétés de gestion"],
+["Placement agent / capital formation","Tu aides des fonds à trouver leurs investisseurs, côté conseil externe.","Placement agents, banques d’investissement (capital advisory)"]]},
+{id:5,n:"Crédit et banque commerciale",d:"Financer entreprises et particuliers, et décider à qui la banque prête.",m:[
+["Chargé d’affaires entreprises","Tu suis un portefeuille de PME et tu leur vends crédits, comptes et services.","Banques de réseau, banques mutualistes, banques régionales, banques publiques"],
+["Analyste crédit (banque)","Tu analyses les bilans et tu rédiges l’avis qui accepte ou refuse un prêt.","Banques, banques publiques, assureurs, fonds de dette privée, agences de notation"],
+["Corporate banking / grands comptes","Tu gères la relation avec de grands groupes et tu coordonnes les produits de la banque.","Banques universelles (CIB), banques étrangères"],
+["Origination de prêts","Tu trouves et structures de nouveaux prêts aux entreprises, puis tu les fais valider.","Banques universelles, fonds de dette privée, banques publiques"],
+["Financements syndiqués","Tu organises des prêts répartis entre plusieurs banques.","Banques universelles (CIB), banques d’investissement"],
+["Trade finance","Tu finances les importations et exportations (crédits documentaires, garanties).","Banques universelles, banques de négoce, assureurs-crédit export"],
+["Cash management / transaction banking","Tu aides les entreprises à gérer leurs flux de paiement et leur trésorerie.","Banques universelles, banques étrangères, fintechs de paiement"],
+["Financement d’actifs (leasing, affacturage, maritime, aérien)","Tu finances équipements, navires ou avions, ou tu rachètes des factures.","Filiales de leasing et d’affacturage, loueurs d’avions, banques shipping"],
+["Études économiques et sectorielles","Tu analyses l’économie et les secteurs pour guider les décisions de crédit.","Banques, assureurs-crédit, banques centrales"],
+["Banque de détail (conseiller clientèle)","Tu conseilles des particuliers sur leurs comptes, crédits et placements.","Banques de réseau, banques mutualistes, banques en ligne"],
+["Agence de notation","Tu attribues une note de crédit aux entreprises, aux banques ou aux États.","Agences de notation financière et de notation de fonds"],
+["Assurance-crédit","Tu évalues si les clients d’une entreprise vont payer leurs factures.","Assureurs-crédit, assureurs-crédit export publics"]]},
+{id:6,n:"Gestion de fortune",d:"Conseiller des particuliers aisés sur leur patrimoine ; la relation compte autant que la technique.",m:[
+["Banquier privé","Tu gères une clientèle fortunée, tu développes ton portefeuille et tu coordonnes les experts.","Banques privées, banques de réseau (gestion de fortune), banques suisses et luxembourgeoises"],
+["Assistant banquier privé","Tu prépares les rendez-vous, les propositions et le suivi des clients.","Banques privées, family offices"],
+["Conseiller en investissement (advisory)","Tu proposes aux clients des idées d’investissement adaptées à leur profil.","Banques privées, gérants de fortune indépendants"],
+["Gérant sous mandat","Tu gères directement les portefeuilles que les clients t’ont confiés.","Banques privées, sociétés de gestion privée, gérants indépendants"],
+["Ingénierie patrimoniale / wealth planning","Tu optimises la fiscalité, la transmission et la structure du patrimoine.","Banques privées, assureurs-vie, cabinets d’avocats fiscalistes, family offices"],
+["Gestionnaire de fortune indépendant / CGP","Tu conseilles tes propres clients hors banque, souvent en petit cabinet.","Cabinets de CGP, gérants de fortune indépendants, plateformes patrimoniales"],
+["Family office (relation et reporting)","Tu suis tout le patrimoine d’une famille et tu produis ses rapports.","Single et multi-family offices"]]},
+{id:7,n:"Risque, conformité et contrôle",d:"Protéger l’institution : mesurer les risques, vérifier les règles, faire tourner les opérations.",m:[
+["Risque de marché","Tu mesures chaque jour ce que la banque peut perdre sur ses positions.","Banques, sociétés de gestion, assureurs, chambres de compensation, hedge funds"],
+["Risque de crédit / contrepartie","Tu évalues le risque que clients ou contreparties ne paient pas.","Banques, assureurs, fonds de dette privée, banques publiques"],
+["Risque de liquidité / ALM","Tu t’assures que la banque a assez de cash et tu gères l’écart entre actifs et dettes.","Banques, assureurs, mutuelles"],
+["Validation de modèles","Tu vérifies que les modèles de prix, de risque ou d’IA sont justes.","Banques, assureurs, cabinets de conseil, régulateurs"],
+["Risques opérationnels","Tu identifies ce qui peut mal tourner dans les process (fraude, erreurs, pannes).","Banques, assureurs, sociétés de gestion, fintechs"],
+["Conformité / compliance","Tu vérifies que l’institution respecte les lois et règlements.","Banques, sociétés de gestion, assureurs, brokers, fintechs, cabinets de conseil"],
+["Sécurité financière (LCB-FT, KYC)","Tu contrôles l’identité des clients, l’origine de leur argent et les opérations suspectes.","Banques, banques privées, néobanques, assureurs"],
+["Surveillance des marchés","Tu détectes les abus de marché et les délits d’initié.","Régulateurs de marché, bourses, banques, brokers"],
+["Audit interne / inspection","Tu audites les équipes et tu proposes des améliorations.","Banques, assureurs, grands groupes, banques centrales"],
+["Middle office","Tu contrôles et valides les opérations des traders et des gérants.","Banques, sociétés de gestion, hedge funds"],
+["Back office / opérations","Tu traites le règlement et la livraison des opérations.","Banques, dépositaires, sociétés de gestion, brokers"],
+["Pilotage financier et extra-financier","Tu suis la rentabilité, le capital et les indicateurs ESG d’une activité.","Banques, assureurs, sociétés de gestion"],
+["Régulateur / banque centrale","Tu supervises les banques et les marchés, côté autorité publique.","Autorités des marchés, superviseurs bancaires, banques centrales, autorités européennes"]]},
+{id:8,n:"Finance d’entreprise (corporate)",d:"Piloter les chiffres d’une entreprise de l’intérieur ; horaires plus stables, vue concrète du business.",m:[
+["Contrôle de gestion","Tu suis coûts et marges, tu construis le budget et tu expliques les écarts.","Grands groupes, ETI, PME, banques et assureurs"],
+["FP&A (planification et analyse financière)","Tu fais les prévisions, les plans à 3-5 ans et les analyses pour la direction.","Grands groupes internationaux, scale-ups, filiales de groupes étrangers"],
+["Business controller","Tu es le bras droit financier d’un patron d’activité ou d’un pays.","Grands groupes (luxe, industrie, conso, tech), ETI"],
+["Corporate development / M&A interne","Tu cherches et mènes les rachats et cessions de ton entreprise.","Grands groupes, ETI en croissance, groupes familiaux"],
+["Stratégie interne","Tu analyses les marchés et tu aides la direction à choisir où investir.","Grands groupes, banques et assureurs"],
+["Trésorerie d’entreprise","Tu gères le cash, les financements et la couverture des taux et devises.","Grands groupes, ETI, collectivités"],
+["Relations investisseurs (IR)","Tu expliques les résultats aux analystes et aux actionnaires.","Sociétés cotées, banques et assureurs cotés"],
+["Comptabilité / consolidation / reporting","Tu produis les comptes du groupe en regroupant ses filiales.","Grands groupes, ETI, holdings"],
+["Fiscalité d’entreprise","Tu optimises et sécurises les impôts du groupe.","Grands groupes, cabinets d’avocats fiscalistes, Big Four"],
+["Credit manager / recouvrement","Tu vérifies que les clients de l’entreprise paient à temps.","Groupes industriels et de distribution, sociétés de services"],
+["Achats / procurement finance","Tu analyses les coûts fournisseurs et tu négocies les contrats.","Grands groupes industriels, distribution, automobile"],
+["Pricing / revenue management","Tu fixes les prix pour maximiser le chiffre d’affaires.","Compagnies aériennes, hôtellerie, distribution, automobile, énergie"],
+["Finance de projet interne / capex","Tu évalues la rentabilité des investissements de l’entreprise.","Industrie, énergie, distribution, télécoms"],
+["Graduate programme finance","Tu tournes 2 ans entre plusieurs postes finance avant de choisir.","Grands groupes internationaux (conso, luxe, industrie, pharma)"],
+["DAF de start-up / CFO office","Tu gères toute la finance d’une jeune entreprise : levées, budget, trésorerie.","Start-ups, scale-ups"]]},
+{id:9,n:"Conseil et audit",d:"Travailler en cabinet, sur des missions de quelques semaines à quelques mois.",m:[
+["Transaction Services (due diligence)","Tu vérifies les chiffres d’une entreprise avant son rachat.","Big Four, cabinets spécialisés en transaction services"],
+["Évaluation financière (valuation)","Tu valorises entreprises, marques ou actifs pour des rachats, des litiges ou les comptes.","Big Four, cabinets d’évaluation indépendants"],
+["Corporate finance advisory","Tu conseilles des PME sur leur cession ou leur levée de fonds.","Big Four, cabinets d’audit de taille moyenne, boutiques"],
+["Restructuring advisory","Tu aides des entreprises en difficulté à revoir leur plan et leur dette.","Cabinets de restructuring, Big Four, cabinets de conseil"],
+["Conseil en stratégie","Tu aides les directions à décider, avec beaucoup d’analyse et de slides.","Cabinets de stratégie, équipes stratégie des Big Four"],
+["Conseil opérationnel PE","Tu améliores la performance des entreprises détenues par des fonds.","Cabinets de conseil opérationnel, équipes value creation des fonds"],
+["Conseil en banque et finance","Tu aides banques et gérants sur leurs process, leur réglementation ou leurs systèmes.","Cabinets spécialisés services financiers, Big Four, ESN"],
+["Audit financier externe","Tu certifies que les comptes d’une entreprise sont justes.","Big Four, cabinets d’audit de taille moyenne"],
+["Forensic / investigations","Tu enquêtes sur des fraudes et des litiges financiers.","Big Four, cabinets forensic, cabinets d’avocats"],
+["Conseil en risques et réglementation","Tu aides les institutions à appliquer les règles (Bâle, MiFID, Solvabilité).","Big Four, cabinets de conseil spécialisés"],
+["Conseil en modélisation / data finance","Tu construis des modèles financiers et des outils pour les clients.","Cabinets de modélisation, Big Four, boutiques data"]]},
+{id:10,n:"Assurance, immobilier, énergie, fintech et public",d:"Des finances spécialisées, moins connues, qui recrutent beaucoup.",m:[
+["Actuariat","Tu calcules risques et prix des contrats d’assurance avec des statistiques.","Assureurs, réassureurs, mutuelles, conseil actuariel"],
+["Pricing assurance","Tu fixes le prix des contrats selon le risque de chaque client.","Assureurs, mutuelles, insurtechs"],
+["Investissements d’un assureur","Tu places les primes de l’assureur sur les marchés.","Assureurs, mutuelles, filiales de gestion des assureurs"],
+["Réassurance","Tu assures les assureurs contre les gros sinistres.","Réassureurs, courtiers en réassurance"],
+["Courtage en assurance","Tu trouves pour tes clients la meilleure couverture du marché.","Courtiers en assurance, bancassurance"],
+["Investissement immobilier (fonds, foncières, SCPI)","Tu achètes, valorises et gères des immeubles pour des investisseurs.","Sociétés de gestion immobilière, foncières cotées, assureurs"],
+["Financement immobilier","Tu montes les prêts qui financent les projets immobiliers.","Banques, fonds de dette immobilière, plateformes de financement participatif"],
+["Conseil en transaction immobilière","Tu aides à vendre ou louer des bureaux et des commerces.","Conseils en immobilier d’entreprise, Big Four"],
+["Marchés de l’énergie","Tu analyses les prix de l’électricité et du gaz et tu fixes les prix des contrats.","Énergéticiens, fournisseurs d’énergie, maisons de négoce"],
+["Fintech (produit, finance, stratégie)","Tu construis des services financiers numériques : paiement, néobanque, crédit en ligne.","Fintechs, néobanques, labs d’innovation des banques"],
+["Crypto / actifs numériques","Tu analyses ou gères des actifs numériques et leurs infrastructures.","Plateformes d’échange, fonds crypto, banques, régulateurs"],
+["Fournisseur de données et d’indices","Tu produis les données, indices ou notations que tout le marché utilise.","Fournisseurs de données, d’indices et de notation de fonds"],
+["Média financier","Tu analyses et expliques les marchés pour un journal ou un site.","Presse économique, sites boursiers, newsletters financières"],
+["Banque publique / de développement","Tu finances entreprises ou projets avec une mission d’intérêt général.","Banques publiques nationales, banques européennes et internationales de développement"],
+["Finances publiques / Trésor","Tu gères le budget ou la dette d’un État ou d’une collectivité.","Trésor, agences de la dette, ministères, collectivités, institutions européennes"],
+["Bourse et infrastructures de marché","Tu fais tourner les plateformes où s’échangent et se règlent les titres.","Bourses, chambres de compensation, dépositaires centraux"]]},
+{id:11,n:"Services titres et administration de fonds",d:"Faire tourner la mécanique derrière les fonds : conservation, calcul des valeurs, flux. Très présent à Luxembourg.",m:[
+["Dépositaire / asset servicing","Tu conserves les actifs des fonds et tu contrôles que le gérant respecte les règles.","Banques dépositaires, filiales securities services des grandes banques"],
+["Administration de fonds / calcul de NAV","Tu calcules chaque jour la valeur des parts d’un fonds.","Administrateurs de fonds, banques dépositaires, sociétés de gestion"],
+["Transfer agency","Tu gères les souscriptions et rachats des investisseurs dans les fonds.","Administrateurs de fonds, banques dépositaires"],
+["Conservation et opérations sur titres","Tu traites dividendes, fusions et votes pour le compte des clients.","Banques dépositaires, dépositaires centraux, banques privées"],
+["Collateral management","Tu gères les garanties échangées entre la banque et ses contreparties.","Banques, chambres de compensation, dépositaires centraux"],
+["Oversight des prestataires (ManCo)","Tu supervises les prestataires d’un fonds et tu pilotes leurs coûts.","Sociétés de gestion, ManCo, assureurs"]]},
+{id:12,n:"Transformation, SI et data en finance",d:"Faire le lien entre la finance et la technique : outils, données, projets.",m:[
+["Business analyst finance / MOA","Tu traduis les besoins des équipes finance en spécifications pour les développeurs.","Banques, assureurs, sociétés de gestion, cabinets de conseil, ESN"],
+["Consultant SI finance / ERP","Tu déploies les logiciels de comptabilité, de reporting ou de consolidation.","Cabinets de conseil, intégrateurs ERP, Big Four, grands groupes"],
+["PMO / chef de projet finance","Tu pilotes planning, budget et suivi d’un projet de transformation.","Banques, assureurs, grands groupes, cabinets de conseil"],
+["Data analyst finance","Tu construis des tableaux de bord et tu analyses les données clients, ventes ou risques.","Banques, assureurs, fintechs, grands groupes, fournisseurs de données"],
+["Data scientist / IA appliquée à la finance","Tu crées des modèles prédictifs ou des outils d’IA pour les métiers.","Banques, sociétés de gestion, fintechs, hedge funds, cabinets de conseil"],
+["Transformation et process finance","Tu simplifies et automatises les process (clôture, paiements, reporting).","Grands groupes, banques, cabinets de conseil, Big Four"]]}
+];
+const PAIRS=[
+[["Passer ta soirée sur un modèle Excel",[1,4,8,9]],["Passer ta journée au téléphone avec des clients",[2,5,6]]],
+[["Suivre les marchés en direct, minute par minute",[2,3]],["Avancer sur un même dossier pendant des mois",[1,4,9]]],
+[["Décider dans quoi investir",[3,4]],["Conseiller ceux qui investissent ou lèvent de l’argent",[1,6,9]]],
+[["Bosser au cœur d’une entreprise (luxe, tech, industrie…)",[8]],["Bosser dans une banque, un fonds ou un cabinet",[1,2,3,4,5,9]]],
+[["Des horaires stables et une vie à côté",[7,8,10,11,12]],["Des semaines intenses pour progresser plus vite",[1,2,4]]],
+[["Contrôler, vérifier, sécuriser",[7,9,11]],["Prendre position et parier sur une idée",[2,3,4]]],
+[["Coder, automatiser, jouer avec la data",[12,2,7]],["Rédiger, présenter, convaincre",[1,2,9,6]]],
+[["Une mission d’intérêt général",[10,7]],["La performance avant tout",[3,4,2]]],
+[["Écrire des analyses lues par des investisseurs",[2,3,5]],["Négocier et boucler des deals",[1,4,6]]],
+[["Faire tourner la machine (opérations, process)",[11,12,7,8]],["Être devant, au contact du marché et des clients",[2,1,6,5]]]
+];
+const C={
+dur:["2-3 mois (summer)","4-6 mois","6 mois (fin d’études)","12 mois et plus"],
+fmt:["Stage","Off-cycle","VIE","Alternance","Césure"],
+size:["Grands noms d’abord","Taille moyenne","Petites structures","Peu importe"],
+pace:["Prêt à des semaines intenses","Horaires plutôt stables","Peu importe"],
+ctry:["France","Suisse","Luxembourg","Belgique","Royaume-Uni","Allemagne","Pays-Bas","Irlande","Espagne","Italie","Monaco","Émirats arabes unis","Singapour","Hong Kong","États-Unis","Canada","Peu importe"]
+};
+const KEY="fiche-cible-v1";
+let S;
+const blank=()=>({step:"start",path:"",pi:0,ans:[],score:{},rank:[],fams:[],fi:0,fvotes:{},kf:[],showAll:false,level:"met",top:[],queue:[],qi:0,votes:{},picked:[],k:{end:"",ctry:[],dur:[],fmt:[],size:[],pace:[],cities:"",lang:"",sect:"",goal:"",remote:""},report:null});
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const mid=(f,i)=>f+"-"+i;
+const met=id=>{const[f,i]=id.split("-").map(Number);const F=FAM.find(x=>x.id===f);const m=F.m[i];return{id,fam:F.n,fid:f,n:m[0],d:m[1],w:m[2]}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const app=$("app");
+const stepNo={start:0,know:0,topsel:1,pairs:1,fams:1,famdone:1,fswipe:1,swipe:1,pick:1,review:1,cons:2,report:3};
+function bar(){const n=stepNo[S.step]??0;[...$("steps").children].forEach((s,i)=>s.classList.toggle("on",i<=n))}
+function go(st){S.step=st;save();render();window.scrollTo({top:0,behavior:"smooth"})}
+function render(){bar();({start,know,pairs,fams,famdone,fswipe,swipe,pick,review,topsel,cons,report})[S.step]()}
+
+function start(){
+app.innerHTML=`<h2>Qu’est-ce que tu vises vraiment ?</h2>
+<p class="lead">En 10 minutes, tu repars avec tes métiers prioritaires, les institutions où postuler (pas seulement les banques) et ta fiche cible prête à copier.</p>
+<ul><li>10 questions « tu préfères » : même si tu sais déjà, tu vas découvrir des métiers</li><li>Tu swipes les métiers des familles qui te ressemblent, puis tu choisis ton top 5</li><li>Un rapport : où postuler, tes mots-clés LinkedIn et ta fiche cible</li></ul><p class="small">Environ 4 minutes.</p>
+<div class="row"><button class="pri" id="go">Commencer</button></div>`;
+$("go").onclick=()=>{S.path="explore";S.pi=0;S.ans=[];go("pairs")}}
+
+function know(){
+app.innerHTML=`<button class="back" id="bk">← Retour</button>
+<h2>Tu sais déjà quels postes tu vises ?</h2>
+<p class="lead">Si oui, tu coches directement tes métiers. Sinon, on t’aide à les trouver avec quelques questions rapides.</p>
+<div class="pair"><button id="y"><b>Oui, je sais à peu près</b><br><span class="small">Je trie les 12 familles, puis je coche mes métiers</span></button>
+<button id="n"><b>Pas encore</b><br><span class="small">Je réponds à 10 « tu préfères », puis je swipe des métiers</span></button></div>`;
+$("bk").onclick=()=>go("start");
+$("y").onclick=()=>{S.path="know";S.fi=0;S.fvotes={};S.showAll=false;go("fswipe")};
+$("n").onclick=()=>{S.path="explore";S.pi=0;S.ans=[];go("pairs")}}
+
+function pairs(){
+const p=PAIRS[S.pi];
+app.innerHTML=`<button class="back" id="bk">← Retour</button>
+<p class="small">Question ${S.pi+1} sur ${PAIRS.length}</p><div class="prog"><i style="width:${S.pi/PAIRS.length*100}%"></i></div>
+<h2>Tu préfères…</h2>
+<div class="pair"><button id="a">${esc(p[0][0])}</button><button id="b">${esc(p[1][0])}</button></div>
+<div class="row"><button class="sec" id="s">Les deux me vont / je ne sais pas</button></div>`;
+const next=add=>{S.ans=S.ans.slice(0,S.pi);S.ans.push(add||[]);S.pi++;if(S.pi>=PAIRS.length)buildQueue();else{save();pairs()}};
+$("a").onclick=()=>next(p[0][1]);$("b").onclick=()=>next(p[1][1]);$("s").onclick=()=>next(null);document.activeElement?.blur?.();
+$("bk").onclick=()=>{if(S.pi===0)go("start");else{S.pi--;S.ans=S.ans.slice(0,S.pi);save();pairs()}}}
+function buildQueue(){
+S.score={};S.ans.forEach(a=>a.forEach(f=>S.score[f]=(S.score[f]||0)+1));
+const ranked=FAM.map(f=>({id:f.id,s:S.score[f.id]||0})).sort((a,b)=>b.s-a.s);
+S.rank=ranked.map(r=>r.id);
+S.fams=ranked.filter(r=>r.s>0).slice(0,3).map(r=>r.id);
+if(!S.fams.length)S.fams=ranked.slice(0,3).map(r=>r.id);
+go("fams")}
+function fams(){
+const sel=new Set(S.fams);
+const n=[...sel].reduce((a,f)=>a+FAM.find(x=>x.id===f).m.length,0);
+app.innerHTML=`<button class="back" id="bk">← Retour</button>
+<h2>Tes familles de métiers</h2>
+<p class="lead">D’après tes réponses, ces familles te ressemblent le plus. Garde-en 2 ou 3 : tu ne swiperas que leurs métiers.</p>
+<div id="fl">${S.rank.map((f,i)=>{const F=FAM.find(x=>x.id===f);return `<label class="m"><input type="checkbox" data-f="${f}"${sel.has(f)?" checked":""}><span>${esc(F.n)}${i<3?" <b style=\"color:var(--acc);font-size:13px\">· recommandé</b>":""}<small>${esc(F.d)} (${F.m.length} métiers)</small></span></label>`}).join("")}</div>
+<div class="row"><button class="sec" id="fin">Terminer avec ces familles</button><button class="pri" id="nx">Aller plus loin : swiper ${n} métiers</button></div>
+<p class="note">Terminer ici te donne déjà ta fiche par familles. Aller plus loin affine métier par métier.</p>`;
+app.querySelectorAll("input[data-f]").forEach(b=>b.onchange=()=>{const f=+b.dataset.f;const s=new Set(S.fams);b.checked?s.add(f):s.delete(f);S.fams=S.rank.filter(x=>s.has(x));save();fams()});
+$("bk").onclick=()=>{S.pi=PAIRS.length-1;S.ans=S.ans.slice(0,S.pi);go("pairs")};
+$("fin").onclick=()=>{if(!S.fams.length){alertBox("Garde au moins une famille.");return}finishFam(S.fams)};
+$("nx").onclick=()=>{if(!S.fams.length){alertBox("Garde au moins une famille.");return}
+S.level="met";S.queue=[];S.fams.forEach(f=>FAM.find(x=>x.id===f).m.forEach((_,i)=>S.queue.push(mid(f,i))));
+S.qi=0;S.votes={};go("swipe")}}
+
+function gest(el,no,yes){let x0=null;el.addEventListener("pointerdown",e=>{x0=e.clientX});el.addEventListener("pointermove",e=>{if(x0!==null){const dx=e.clientX-x0;el.style.transform=`translateX(${dx}px) rotate(${dx/30}deg)`}});const end=e=>{if(x0===null)return;const dx=e.clientX-x0;x0=null;if(dx<-70)no();else if(dx>70)yes();else el.style.transform=""};el.addEventListener("pointerup",end);el.addEventListener("pointercancel",()=>{x0=null;el.style.transform=""})}
+function swipe(){
+if(S.qi>=S.queue.length){toReview();return}
+const m=met(S.queue[S.qi]);
+app.innerHTML=`<button class="back" id="bk">← Retour</button>
+<p class="small">Métier ${S.qi+1} sur ${S.queue.length}</p>
+<div class="prog"><i style="width:${S.qi/S.queue.length*100}%"></i></div>
+<div class="swipe" id="cd"><span class="fam">${esc(m.fam)}</span><h3>${esc(m.n)}</h3><p>${esc(m.d)}</p><p class="where"><b>Où :</b> ${esc(m.w)}</p></div>
+<div class="vote"><button class="no" id="vn">Non</button><button class="bof" id="vb">Bof</button><button class="yes" id="vy">Oui</button></div>
+<div class="row"><button class="sec" id="skip">Passer cette famille</button><button class="sec" id="done">J’en ai assez vu</button></div>
+<p class="note kb">Astuce : flèches ← (non), ↓ (bof), → (oui) au clavier.</p><p class="note tch">Astuce : glisse la carte à gauche (non) ou à droite (oui).</p>`;
+const vote=(v,cls)=>{S.votes[m.id]=v;const cd=$("cd");cd.classList.add(cls);setTimeout(()=>{S.qi++;save();swipe()},170)};
+$("vn").onclick=()=>vote("non","out-l");$("vb").onclick=()=>vote("bof","out-u");$("vy").onclick=()=>vote("oui","out-r");gest($("cd"),()=>vote("non","out-l"),()=>vote("oui","out-r"));
+$("done").onclick=toReview;
+$("skip").onclick=()=>{while(S.qi<S.queue.length&&met(S.queue[S.qi]).fid===m.fid){S.votes[S.queue[S.qi]]="non";S.qi++}save();swipe()};
+$("bk").onclick=()=>{if(S.qi===0){go("fams")}else{S.qi--;delete S.votes[S.queue[S.qi]];save();swipe()}}}
+function toReview(){const s=new Set(S.picked);for(const[k,v]of Object.entries(S.votes)){if(v==="oui")s.add(k);else s.delete(k)}S.picked=[...s];go("review")}
+
+function famBlock(F,checked,open){
+const cnt=F.m.filter((_,i)=>checked.has(mid(F.id,i))).length;
+return `<details${cnt||open?" open":""}><summary><span>${esc(F.n)}</span><b>${cnt?cnt+" choisi"+(cnt>1?"s":""):F.m.length+" métiers"}</b></summary><div class="opts"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><p class="small" style="flex:1 1 200px">${esc(F.d)}</p><button type="button" class="sec all" data-f="${F.id}" style="min-height:44px;padding:8px 14px">${cnt===F.m.length?"Tout décocher":"Tout cocher"}</button></div>${F.m.map((m,i)=>{const id=mid(F.id,i);return `<label class="m"><input type="checkbox" data-id="${id}"${checked.has(id)?" checked":""}><span>${esc(m[0])}<small>${esc(m[1])}</small></span></label>`}).join("")}</div></details>`}
+
+function famdone(){
+const o=S.kf.map(f=>FAM.find(x=>x.id===f));
+app.innerHTML=`<button class="back" id="bk">← Retour</button>
+<h2>Tes familles</h2>
+<p class="lead">Tu peux t’arrêter là, ou choisir précisément tes métiers dans chacune.</p>
+<ul>${o.map(F=>`<li><b>${esc(F.n)}</b> <span class="small">· ${S.fvotes[F.id]==="oui"?"oui":"bof"}</span></li>`).join("")}</ul>
+<div class="row"><button class="sec" id="fin">Terminer avec ces familles</button><button class="pri" id="nx">Aller plus loin : choisir mes métiers</button></div>`;
+$("bk").onclick=()=>{S.fi=FAM.length-1;delete S.fvotes[FAM[S.fi].id];go("fswipe")};
+$("fin").onclick=()=>finishFam(S.kf.filter(f=>S.fvotes[f]==="oui").length?S.kf.filter(f=>S.fvotes[f]==="oui"):S.kf);
+$("nx").onclick=()=>{S.level="met";go("pick")}}
+function finishFam(ids){S.level="fam";S.famSel=ids.slice();S.picked=[];ids.forEach(f=>FAM.find(x=>x.id===f).m.forEach((_,i)=>S.picked.push(mid(f,i))));go("cons")}
+
+function fswipe(){
+if(S.fi>=FAM.length){const o=FAM.filter(f=>S.fvotes[f.id]==="oui").map(f=>f.id),b=FAM.filter(f=>S.fvotes[f.id]==="bof").map(f=>f.id);S.kf=[...o,...b];if(!S.kf.length){S.kf=FAM.map(f=>f.id);S.showAll=true;go("pick");return}go("famdone");return}
+const F=FAM[S.fi];
+app.innerHTML=`<button class="back" id="bk">← Retour</button>
+<p class="small">Famille ${S.fi+1} sur ${FAM.length}</p><div class="prog"><i style="width:${S.fi/FAM.length*100}%"></i></div>
+<div class="swipe" id="cd"><span class="fam">${F.m.length} métiers</span><h3>${esc(F.n)}</h3><p>${esc(F.d)}</p><p class="where"><b>Par exemple :</b> ${esc(F.m.slice(0,4).map(m=>m[0]).join(", "))}…</p></div>
+<div class="vote"><button class="no" id="vn">Non</button><button class="bof" id="vb">Bof</button><button class="yes" id="vy">Oui</button></div>
+<p class="note">Oui ou bof : tu verras ses métiers juste après pour cocher les tiens.</p>`;gest($("cd"),()=>$("vn").click(),()=>$("vy").click());
+const vote=(v,cls)=>{S.fvotes[F.id]=v;$("cd").classList.add(cls);setTimeout(()=>{S.fi++;save();fswipe()},170)};
+$("vn").onclick=()=>vote("non","out-l");$("vb").onclick=()=>vote("bof","out-u");$("vy").onclick=()=>vote("oui","out-r");
+$("bk").onclick=()=>{if(S.fi===0)go("know");else{S.fi--;delete S.fvotes[FAM[S.fi].id];save();fswipe()}}}
+
+function pick(){
+const ch=new Set(S.picked);
+app.innerHTML=`<button class="back" id="bk">← Retour</button>
+<h2>Coche les métiers qui t’intéressent</h2>
+<p class="lead">Voici les familles que tu as gardées. Coche tout ce que tu serais prêt à faire, même en deuxième choix.</p>
+<div id="fl">${(S.showAll||!S.kf?.length?FAM:S.kf.map(f=>FAM.find(x=>x.id===f))).map(F=>famBlock(F,ch,S.fvotes?.[F.id]==="oui")).join("")}</div>
+${S.showAll||!S.kf?.length?"":`<div class="row"><button class="sec" id="sa">Afficher les autres familles</button></div>`}
+<div class="row"><button class="pri" id="nx">Continuer (<span id="nb">${ch.size}</span>)</button></div>`;
+const sync=d=>{const n=d.querySelectorAll("input:checked").length,t=d.querySelectorAll("input").length;d.querySelector("summary b").textContent=n?n+" choisi"+(n>1?"s":""):t+" métiers";d.querySelector("button.all").textContent=n===t?"Tout décocher":"Tout cocher";$("nb").textContent=S.picked.length;save()};
+app.querySelectorAll("input[data-id]").forEach(b=>b.onchange=()=>{const id=b.dataset.id;const s=new Set(S.picked);b.checked?s.add(id):s.delete(id);S.picked=[...s];sync(b.closest("details"))});
+app.querySelectorAll("button.all").forEach(btn=>btn.onclick=()=>{const d=btn.closest("details"),bx=[...d.querySelectorAll("input[data-id]")],on=bx.some(x=>!x.checked),s=new Set(S.picked);bx.forEach(x=>{x.checked=on;on?s.add(x.dataset.id):s.delete(x.dataset.id)});S.picked=[...s];sync(d)});
+const sa=$("sa");if(sa)sa.onclick=()=>{S.showAll=true;save();pick()};
+$("bk").onclick=()=>{if(S.path==="know"&&S.fvotes&&Object.keys(S.fvotes).length&&!S.showAll)go("famdone");else if(S.path==="know"&&S.fvotes&&Object.keys(S.fvotes).length){S.fi=FAM.length-1;delete S.fvotes[FAM[S.fi].id];go("fswipe")}else go("know")};
+$("nx").onclick=()=>{if(!S.picked.length){alertBox("Coche au moins un métier pour continuer.");return}go("cons")}}
+
+function topsel(){
+const n=Math.min(5,S.picked.length);
+const all=orderedBase();
+app.innerHTML=`<button class="back" id="bk">← Retour</button>
+<h2>Ton top ${n}</h2>
+<p class="lead">Tape tes métiers préférés dans l’ordre : le premier tapé sera ton n°1. Tape à nouveau pour retirer.</p>
+<div id="tl">${all.map(m=>{const i=S.top.indexOf(m.id);return `<button type="button" class="tp" data-id="${m.id}" aria-pressed="${i>=0}" style="display:flex;gap:12px;align-items:center;width:100%;text-align:left;margin-top:8px;background:var(--bg);color:var(--ink);border-color:${i>=0?"var(--acc)":"var(--line)"}"><span style="flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:700;${i>=0?"background:var(--acc);color:#fff":"border:2px solid var(--line)"}">${i>=0?i+1:""}</span><span>${esc(m.n)}<small style="display:block;color:var(--soft);font-weight:400;font-size:14px">${esc(m.fam)}</small></span></button>`}).join("")}</div>
+<div class="row"><button class="pri" id="nx">${S.top.length?"Continuer":"Passer cette étape"}</button></div>`;
+app.querySelectorAll("button.tp").forEach(b=>b.onclick=()=>{const id=b.dataset.id,i=S.top.indexOf(id);if(i>=0)S.top.splice(i,1);else if(S.top.length<n)S.top.push(id);else{alertBox("Ton top est complet : tape un métier choisi pour le retirer.");return}save();const y=scrollY;topsel();scrollTo(0,y)});
+$("bk").onclick=()=>go("review");
+$("nx").onclick=()=>go("cons")}
+
+function review(){
+const yes=Object.keys(S.votes).filter(k=>S.votes[k]==="oui"),bof=Object.keys(S.votes).filter(k=>S.votes[k]==="bof");
+const list=(a)=>a.length?`<ul>${a.map(id=>{const m=met(id);return `<li><label class="m" style="border:0;padding:4px 0"><input type="checkbox" data-id="${id}"${S.picked.includes(id)?" checked":""}><span>${esc(m.n)}<small>${esc(m.fam)}</small></span></label></li>`}).join("")}</ul>`:`<p class="small">Aucun pour l’instant.</p>`;
+app.innerHTML=`<button class="back" id="bk">← Retour au swipe</button>
+<h2>Ta tier list</h2>
+<p class="lead">Les métiers cochés partent dans ton rapport. Tu peux ajouter un « bof » ou retirer un « oui ».</p>
+<div class="tier"><h3>Oui</h3>${list(yes)}<h3>Bof</h3>${list(bof)}</div>
+<div class="row"><button class="sec" id="all">Voir et cocher dans toute la liste</button><button class="pri" id="nx">Continuer</button></div>`;
+app.querySelectorAll("input[data-id]").forEach(b=>b.onchange=()=>{const s=new Set(S.picked);b.checked?s.add(b.dataset.id):s.delete(b.dataset.id);S.picked=[...s];save()});
+$("bk").onclick=()=>{S.qi=Math.max(0,S.qi-1);delete S.votes[S.queue[S.qi]];go("swipe")};
+$("all").onclick=()=>go("pick");
+$("nx").onclick=()=>{if(!S.picked.length){alertBox("Coche au moins un métier pour continuer.");return}S.top=S.top.filter(x=>S.picked.includes(x));if(S.picked.length<=1){S.top=S.picked.slice();go("cons")}else go("topsel")}}
+function alertBox(t){let p=$("ab");if(!p){p=document.createElement("p");p.id="ab";p.className="note";p.style.color="var(--acc)";app.appendChild(p)}p.textContent=t}
+
+function chips(key,arr,multi){return `<div class="chips" data-k="${key}">${arr.map(v=>`<button type="button" aria-pressed="${S.k[key].includes(v)}">${esc(v)}</button>`).join("")}</div>`}
+function cons(){
+const k=S.k;
+app.innerHTML=`<button class="back" id="bk">← Retour</button>
+<h2>Tes contraintes</h2>
+<p class="lead">5 questions rapides. Laisse vide ce que tu ne sais pas.</p>
+<form id="fm">
+<div class="f"><label for="end">Quand finissent tes cours, et jusqu’à quand peux-tu commencer ton stage ?</label><input id="end" placeholder="Ex. fin des cours mi-avril 2027, début au plus tard en juillet" value="${esc(k.end)}"></div>
+<div class="f"><p>Durée possible</p>${chips("dur",C.dur)}</div>
+<div class="f"><p>Formats acceptés</p>${chips("fmt",C.fmt)}</div>
+<div class="f"><label for="cities">Où veux-tu travailler ? Villes ou pays, dans l’ordre</label><input id="cities" placeholder="Ex. Paris, Suisse, Londres" value="${esc(k.cities)}"></div>
+<div class="f"><label for="lang">Langues que tu parles couramment</label><input id="lang" placeholder="Ex. français, anglais" value="${esc(k.lang)}"></div>
+<div class="row"><button class="pri" type="submit">Voir mon rapport</button></div>
+</form>`;
+app.querySelectorAll(".chips").forEach(c=>c.onclick=e=>{const b=e.target.closest("button");if(!b)return;const key=c.dataset.k,v=b.textContent,a=S.k[key];const i=a.indexOf(v);i<0?a.push(v):a.splice(i,1);b.setAttribute("aria-pressed",i<0);save()});
+["end","cities","lang"].forEach(id=>$(id).oninput=e=>{S.k[id]=e.target.value;save()});
+$("bk").onclick=()=>go(S.level==="fam"?(S.path==="know"?"famdone":"fams"):S.picked.length>1?"topsel":"review");
+$("fm").onsubmit=e=>{e.preventDefault();S.report=null;go("report")}}
+
+function picks(){return S.picked.map(met)}
+function ficheText(r,top,rest,famLvl){
+const k=S.k;
+const L=["MA FICHE CIBLE","",famLvl?"Familles visées :":"Métiers prioritaires :"];
+(top||[]).forEach((t,i)=>L.push(`${i+1}. ${t.metier}`));
+if(rest?.length){L.push("");L.push("Autres métiers retenus : "+rest.map(m=>m.n).join(", "))}
+const bof=Object.keys(S.votes).filter(x=>S.votes[x]==="bof"&&!S.picked.includes(x)).map(x=>met(x).n);
+if(bof.length){L.push("");L.push("À tenter si l’offre est intéressante : "+bof.join(", "))}
+const c0=L.length;L.push("");L.push("Contraintes :");
+if(k.end)L.push("- Dates : "+k.end);
+if(k.dur.length)L.push("- Durée : "+k.dur.join(", "));
+if(k.fmt.length)L.push("- Formats : "+k.fmt.join(", "));
+if(k.cities)L.push("- Lieux : "+k.cities);
+if(k.lang)L.push("- Langues : "+k.lang);
+if(L.length===c0+2)L.splice(c0,2);
+L.push("");L.push("Règle : en cas de doute, je postule.");
+return L.join("\n")}
+
+let sampleP=null,dlP=null;
+function report(){
+const p=picks();
+app.innerHTML=`<button class="back" id="bk">← Modifier mes contraintes</button>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2>Ton rapport</h2><div class="chips" style="margin:0"><button class="pri" id="dl" hidden>⬇ Télécharger (Word)</button><button class="sec" id="pdf" hidden>Enregistrer en PDF</button></div></div>
+<p class="note" id="dlm"></p>
+<div id="rp" class="rep"></div>`;
+$("bk").onclick=()=>go("cons");
+if(S.report){draw(S.report,true);return}
+draw(null,false);
+}
+const TOPN=6;
+function ordered(){const p=orderedBase();const t=(S.top||[]).filter(x=>S.picked.includes(x));return[...t.map(met),...p.filter(m=>!t.includes(m.id))]}
+function orderedBase(){const p=picks();if(S.path!=="explore"||!S.rank?.length)return p;const ri=f=>{const i=S.rank.indexOf(f);return i<0?99:i};return p.slice().sort((x,y)=>ri(x.fid)-ri(y.fid))}
+function cap(c){c=c.trim();return c.charAt(0).toUpperCase()+c.slice(1)}
+function whereAgg(list){const m=new Map();list.forEach(x=>x.w.split(/,\s*/).forEach(c=>{const k=cap(c.replace(/\s*\(.*?\)/g,""));if(!m.has(k))m.set(k,[]);m.get(k).push(x.n)}));return[...m].map(([categorie,metiers])=>({categorie,metiers,exemples:[]})).sort((x,y)=>y.metiers.length-x.metiers.length).slice(0,8)}
+function draw(r,ai){
+const all=ordered(),rp=$("rp");
+const famLvl=S.level==="fam"&&!r;
+const FS=(S.famSel||[]).map(f=>FAM.find(x=>x.id===f));
+const top=r?.top?.length?r.top:famLvl?FS.map(F=>({metier:F.n,famille:"Famille · "+F.m.length+" métiers",pourquoi:F.d})):all.slice(0,(S.top||[]).filter(x=>S.picked.includes(x)).length||TOPN).map(m=>({metier:m.n,famille:m.fam,pourquoi:m.d}));
+const topNames=new Set(famLvl?all.map(m=>m.n):top.map(t=>t.metier));
+const rest=famLvl?[]:all.filter(m=>!topNames.has(m.n));
+const ou=r?.ou?.length?r.ou:whereAgg(all.filter(m=>topNames.has(m.n))).map(o=>famLvl?{...o,metiers:[...new Set(o.metiers)].slice(0,4).concat(o.metiers.length>4?["…"]:[])}:o);
+const kw=r?.alertes?.length?r.alertes:famLvl?FS.map(F=>({metier:F.n,fr:F.m.slice(0,4).map(m=>m[0].split(" (")[0].split(" / ")[0]),en:[]})):all.filter(m=>topNames.has(m.n)).map(m=>({metier:m.n,fr:[m.n.split(" (")[0]],en:[]}));
+const loc=(S.k.cities||"").split(/[,;]/)[0].trim();
+const li=q=>"https://www.linkedin.com/jobs/search/?keywords="+encodeURIComponent(q)+(loc?"&location="+encodeURIComponent(loc):"")+"&f_JT=I";
+const byName=new Map(all.map(m=>[m.n,m]));
+const kwFor=t=>{const a=(r?.alertes||[]).find(x=>x.metier===t.metier);if(a)return[...(a.fr||[]),...(a.en||[])].slice(0,4);if(famLvl){const F=FS.find(F=>F.n===t.metier);return F?F.m.slice(0,3).map(m=>m[0].split(" (")[0].split(" / ")[0]):[]}return[t.metier.split(" (")[0].split(" / ")[0]]};
+const whereFor=t=>{const m=byName.get(t.metier);if(m)return m.w.split(/,\s*/).map(c=>cap(c.replace(/\s*\(.*?\)/g,"")));if(famLvl){const F=FS.find(F=>F.n===t.metier);if(F)return[...new Set(F.m.flatMap(m=>m[2].split(/,\s*/).map(c=>cap(c.replace(/\s*\(.*?\)/g,"")))))].slice(0,5)}return[]};
+rp.innerHTML=`
+${r?.profil?`<div class="prof"><strong>${esc(r.profil.titre)}</strong><p>${esc(r.profil.phrase)}</p></div>`:""}
+${ai?"":`<div class="mt" id="aibox"><b>Aller plus loin avec Claude</b><p class="small">Claude explique pourquoi chaque métier te va, ajoute des mots-clés en français et en anglais, des exemples d’institutions dans tes lieux et 3 conseils.</p><div class="row"><button class="pri" id="ai">Générer mon rapport détaillé</button></div><p class="note" id="aimsg"></p></div>`}
+<h3>${famLvl?"Tes familles":"Ton top "+top.length}</h3>
+<p class="small">Pour chaque ${famLvl?"famille":"métier"} : où postuler, et un lien qui ouvre directement la recherche de stages sur LinkedIn${loc?" à "+esc(loc):""}.</p>
+${top.map((t,i)=>`<div class="mt"><span class="k">${i+1} · ${esc(t.famille||"")}</span><b>${esc(t.metier)}</b><p class="small">${esc(t.pourquoi)}</p>
+<p class="small" style="margin:10px 0 4px;font-weight:600;color:var(--ink)">Où postuler</p><div class="kw">${whereFor(t).map(c=>`<code>${esc(c)}</code>`).join("")}</div>
+<p class="small" style="margin:10px 0 4px;font-weight:600;color:var(--ink)">Chercher sur LinkedIn</p><div class="kw">${kwFor(t).map(q=>`<a class="lk" href="${li(q)}" target="_blank" rel="noopener">${esc(q)} ↗</a>`).join("")}</div></div>`).join("")}
+${famLvl?FS.map(F=>`<details><summary><span>Métiers à explorer : ${esc(F.n)}</span><b>Voir</b></summary><div class="opts"><ul>${F.m.map(m=>`<li>${esc(m[0])} <span class="small">· ${esc(m[1])}</span></li>`).join("")}</ul></div></details>`).join(""):""}
+${rest.length?`<details><summary><span>Tes ${rest.length} autres métiers retenus</span><b>Voir</b></summary><div class="opts"><ul>${rest.map(m=>`<li><a class="lk2" href="${li(m.n.split(" (")[0].split(" / ")[0])}" target="_blank" rel="noopener">${esc(m.n)} ↗</a> <span class="small">· ${esc(m.fam)}</span></li>`).join("")}</ul></div></details>`:""}
+${ai&&r?.ou?.length&&r.ou.some(o=>o.exemples?.length)?`<h3>Exemples d’institutions</h3><p class="small">Donnés par Claude : vérifie qu’elles recrutent avant de postuler.</p>${r.ou.filter(o=>o.exemples?.length).map(o=>`<div class="mt"><b>${esc(o.categorie)}</b><p class="cat">${esc(o.exemples.join(", "))}</p></div>`).join("")}`:""}
+${r?.conseils?.length?`<h3>3 conseils pour toi</h3><ul>${r.conseils.map(c=>`<li>${esc(c)}</li>`).join("")}</ul>`:""}
+<div class="row" style="margin-top:28px"><button class="sec" id="cp">Copier ma fiche en texte</button><button class="sec" id="rs">Recommencer</button></div>
+<p class="note" id="cpm"></p><pre id="fiche" hidden></pre>`;
+$("fiche").textContent=ficheText(r,top,rest,famLvl);
+$("cp").onclick=async()=>{try{await navigator.clipboard.writeText($("fiche").textContent);$("cpm").textContent="Fiche copiée."}catch(e){$("cpm").textContent="Copie bloquée : sélectionne le texte et copie-le à la main."}};
+$("rs").onclick=()=>{S=blank();save();render()};
+dlP=dlP||(window.claude?.use?window.claude.use("downloads").catch(()=>null):Promise.resolve(null));
+dlP.then(d=>{const btn=$("dl");if(!btn)return;if(!d&&window.claude?.use)return;btn.hidden=false;const pb=$("pdf");if(pb&&!window.claude){pb.hidden=false;pb.onclick=()=>{try{window.print()}catch(e){}}}btn.onclick=async()=>{
+const H=x=>esc(x);const row=t=>`<h2>${H(t.metier)}</h2><p><i>${H(t.famille||"")}</i></p><p>${H(t.pourquoi)}</p><p><b>Où postuler :</b> ${H(whereFor(t).join(", "))}</p><p><b>Chercher sur LinkedIn :</b> ${kwFor(t).map(q=>`<a href="${li(q)}">${H(q)}</a>`).join(" · ")}</p>`;
+const html=`<html><head><meta charset="utf-8"><title>Ma fiche cible</title><style>body{font-family:Calibri,Arial,sans-serif;font-size:11pt;color:#0b1f4b}h1{font-size:22pt}h2{font-size:14pt;margin-top:16pt}a{color:#e0115f}</style></head><body><h1>Ma fiche cible de stage en finance</h1>${r?.profil?`<p><b>${H(r.profil.titre)}</b> : ${H(r.profil.phrase)}</p>`:""}${top.map(row).join("")}${rest.length?`<h2>Autres métiers retenus</h2><p>${rest.map(m=>`<a href="${li(m.n.split(" (")[0].split(" / ")[0])}">${H(m.n)}</a>`).join(", ")}</p>`:""}${r?.conseils?.length?`<h2>Conseils</h2><ul>${r.conseils.map(c=>`<li>${H(c)}</li>`).join("")}</ul>`:""}<h2>Ma fiche</h2><pre style="font-family:Calibri,Arial;font-size:11pt;white-space:pre-wrap">${H(ficheText(r,top,rest,famLvl))}</pre></body></html>`;
+const blob=new Blob(["\ufeff"+html],{type:"application/msword"}),fn="Ma_fiche_cible_stage_finance.doc";if(!d){const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(u);a.remove()},1000);$("dlm").textContent="Rapport téléchargé.";return}try{await d.save({filename:fn,data:blob});$("dlm").textContent="Rapport téléchargé."}catch(e){$("dlm").textContent="Téléchargement annulé ou bloqué."}}});
+const b=$("ai");if(b)b.onclick=runAI;
+const noAI=()=>{const x=$("aibox");if(!x)return;x.innerHTML=`<b>Aller plus loin avec une IA</b><p class="small">Copie ton prompt, colle-le dans Claude ou ChatGPT : il t’explique pourquoi chaque métier te va, te donne des exemples d’institutions dans tes lieux et 3 conseils.</p><div class="row"><button class="pri" id="cpp">Copier mon prompt</button></div><p class="note" id="cppm"></p>`;$("cpp").onclick=async()=>{try{await navigator.clipboard.writeText(buildPrompt());$("cppm").textContent="Prompt copié : colle-le dans Claude ou ChatGPT."}catch(e){$("cppm").textContent="Copie bloquée par ton navigateur."}}};
+if(!ai)(sampleP||(sampleP=window.claude?.use?window.claude.use("sample"):Promise.resolve(null))).then(s=>{if(!s)noAI()}).catch(noAI);
+}
+function buildPrompt(){
+const all=ordered(),k=S.k;
+const bof=Object.keys(S.votes).filter(x=>S.votes[x]==="bof"&&!S.picked.includes(x)).map(x=>met(x).n);
+return `Tu aides un étudiant en finance à construire sa fiche cible de stage. Réponds en français, tutoiement, ton direct et concret.
+
+${S.level==="fam"?"Il a choisi des FAMILLES entières sans détailler ; voici tous leurs métiers. ":""}MÉTIERS QU'IL A RETENUS, déjà triés selon ses goûts (nom | famille | types d'institutions) :
+${all.map(m=>`- ${m.n} | ${m.fam} | ${m.w}`).join("\n")}
+MÉTIERS « BOF » : ${bof.slice(0,15).join(", ")||"aucun"}
+CONTRAINTES : dates=${k.end||"?"} ; durée=${k.dur.join(", ")||"?"} ; formats=${k.fmt.join(", ")||"?"} ; lieux (villes ou pays)=${k.cities||"?"} ; langues=${k.lang||"?"}
+
+RÈGLES :
+${(S.top||[]).length?`- "top" : reprends EXACTEMENT son top, dans son ordre : ${S.top.map(x=>met(x).n).join(" > ")}. N'en change ni l'ordre ni les noms.`:`- "top" : choisis EXACTEMENT ${Math.min(TOPN,all.length)} métiers parmi ceux retenus (noms recopiés à l'identique), classés selon ses choix et ses contraintes.`} "pourquoi" : une phrase qui relie le métier à ses choix ; signale un conflit avec une contrainte s'il y en a un.
+- "ou" : 4 à 6 catégories d'institutions qui recrutent sur ces métiers du top, avec pour chacune la liste des métiers du top concernés et 2 à 4 exemples d'institutions réelles et connues dans les lieux qu’il a donnés. N'invente jamais un nom : si tu n'es pas sûr, laisse "exemples" vide.
+- "alertes" : pour chaque métier du top, 2 mots-clés LinkedIn en français et 2 en anglais, tels qu'on les lit dans les titres d'offres.
+- "profil" : un titre de 3 à 5 mots (ex. « L'analyste qui aime creuser ») et une phrase.
+- "conseils" : 3 conseils concrets liés à ses contraintes.
+Sois bref dans chaque champ.
+
+Renvoie UNIQUEMENT ce JSON, sans texte autour :
+{"profil":{"titre":"","phrase":""},"top":[{"metier":"","famille":"","pourquoi":""}],"ou":[{"categorie":"","metiers":[""],"exemples":[""]}],"alertes":[{"metier":"","fr":[""],"en":[""]}],"conseils":["","",""]}`;
+}
+async function runAI(){
+const b=$("ai"),msg=$("aimsg");b.disabled=true;msg.innerHTML=`<span class="spin"></span>Claude prépare ton rapport (30 secondes à 1 minute)…`;
+let s=null;try{s=await(sampleP||(sampleP=window.claude.use("sample")))}catch(e){}
+if(!s){b.disabled=false;msg.textContent="Le rapport détaillé n’est pas disponible ici. Ton rapport de base reste juste en dessous.";return}
+const prompt=buildPrompt();
+const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),120000);
+try{
+const t=await s(prompt,{modelTier:"default",signal:ctl.signal});
+const txt=t.text||"";const r=JSON.parse(txt.slice(txt.indexOf("{"),txt.lastIndexOf("}")+1));
+if(!r||!Array.isArray(r.top)||!r.top.length)throw new Error("format");
+S.report=r;save();draw(r,true);
+}catch(e){
+b.disabled=false;
+msg.textContent=e?.code==="not_granted"?"Tu n’as pas autorisé Claude : ton rapport de base reste disponible.":e?.code==="rate_limited"?"Trop de demandes pour l’instant. Réessaie dans quelques minutes.":ctl.signal.aborted?"Claude a mis trop de temps à répondre. Réessaie.":"Le rapport détaillé n’a pas pu être généré. Réessaie, ou garde ton rapport de base.";
+}finally{clearTimeout(tm)}}
+
+function boot(d){
+S=blank();
+try{const x=JSON.parse(localStorage.getItem(KEY)||"null");if(x&&x.k){S=Object.assign(blank(),x);S.k=Object.assign(blank().k,x.k)}}catch(e){}
+if(d&&d.k){S=Object.assign(blank(),d);S.k=Object.assign(blank().k,d.k)}
+render();
+}
+document.addEventListener("keydown",e=>{if(!["swipe","fswipe"].includes(S?.step)||e.target.matches("input,textarea"))return;if(e.key==="ArrowLeft")$("vn")?.click();else if(e.key==="ArrowRight")$("vy")?.click();else if(e.key==="ArrowDown"){e.preventDefault();$("vb")?.click()}});
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??null);
+}
+</script>
+</body>
+</html>
